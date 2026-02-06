@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Requirements Intake Form</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --bg-light: #f9fafb;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-header {
+            background: white;
+            padding: 40px;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            color: var(--text-light);
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: white;
+            padding: 30px 40px;
+            border-top: 1px solid var(--border);
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--border);
+            z-index: 0;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            height: 3px;
+            background: var(--primary);
+            z-index: 1;
+            transition: width 0.5s ease;
+        }
+
+        .step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            flex: 1;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: 3px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-circle {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        .step.completed .step-circle {
+            border-color: var(--success);
+            background: var(--success);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 12px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .step.active .step-label {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Form Content */
+        .form-content {
+            background: white;
+            padding: 40px;
+            min-height: 500px;
+        }
+
+        .form-page {
+            display: none;
+        }
+
+        .form-page.active {
+            display: block;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-size: 14px;
+        }
+
+        .required::after {
+            content: ' *';
+            color: var(--error);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Checkbox and Radio Styles */
+        .checkbox-group,
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .checkbox-item,
+        .radio-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-item:hover,
+        .radio-item:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .checkbox-item input,
+        .radio-item input {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+
+        .checkbox-item.checked,
+        .radio-item.checked {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        /* Navigation Buttons */
+        .form-navigation {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 0 0 20px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            box-shadow: 0 -4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Error Messages */
+        .error-message {
+            color: var(--error);
+            font-size: 13px;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .form-group.error input,
+        .form-group.error textarea,
+        .form-group.error select {
+            border-color: var(--error);
+        }
+
+        .form-group.error .error-message {
+            display: block;
+        }
+
+        /* Success Screen */
+        .success-screen {
+            display: none;
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .success-screen.active {
+            display: block;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--success);
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+        }
+
+        .success-screen h2 {
+            font-size: 28px;
+            margin-bottom: 15px;
+            color: var(--text-dark);
+        }
+
+        .success-screen p {
+            color: var(--text-light);
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-header,
+            .progress-container,
+            .form-content,
+            .form-navigation {
+                padding: 20px;
+            }
+
+            .step-label {
+                font-size: 10px;
+            }
+
+            .step-circle {
+                width: 32px;
+                height: 32px;
+                font-size: 12px;
+            }
+
+            .btn {
+                padding: 12px 24px;
+                font-size: 14px;
+            }
+        }
+
+        /* Grid Layout for some questions */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="form-header">
+            <h1>Requirements Intake Form</h1>
+            <p>Tell us what you're looking for — your ideas, your expectations, design preferences, technical requirements and must-haves — and we'll turn it into a website that works for your business, audience, and long-term goals.</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-steps">
+                <div class="progress-line" id="progressLine"></div>
+                <div class="step active" data-step="1">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Business Info</div>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Project Goals</div>
+                </div>
+                <div class="step" data-step="3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Design & Branding</div>
+                </div>
+                <div class="step" data-step="4">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">Features</div>
+                </div>
+                <div class="step" data-step="5">
+                    <div class="step-circle">5</div>
+                    <div class="step-label">Technical & Launch</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Content -->
+        <form id="intakeForm" action="https://docs.google.com/forms/d/e/1FAIpQLSd-FgX5hW_0R97MCM4DwO2XU9bMqOt8q7KVzCbySfFgwRcI9A/formResponse" method="POST" target="hidden_iframe">
+            <div class="form-content">
+                <!-- Page 1: Business Information -->
+                <div class="form-page active" data-page="1">
+                    <h2 class="page-title">Business Information</h2>
+                    
+                    <div class="form-group">
+                        <label class="required">Business / Brand Name</label>
+                        <input type="text" id="businessName" name="entry.125776273" required>
+                        <span class="error-message">This field is required</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Website URL (if existing)</label>
+                        <input type="text" id="websiteUrl" name="entry.1369739867">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required">Industry / Niche</label>
+                        <input type="text" id="industry" name="entry.652437792" required>
+                        <span class="error-message">This field is required</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required">Short description of your business</label>
+                        <textarea id="businessDescription" name="entry.912015682" required></textarea>
+                        <span class="error-message">This field is required</span>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Years in business</label>
+                            <input type="text" id="yearsInBusiness" name="entry.2046288157">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="required">Target geography</label>
+                            <input type="text" id="targetGeography" name="entry.1150636977" placeholder="e.g., Local, National, Global" required>
+                            <span class="error-message">This field is required</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required">Primary contact name</label>
+                        <input type="text" id="contactName" name="entry.1571312641" required>
+                        <span class="error-message">This field is required</span>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="required">Primary contact email</label>
+                            <input type="email" id="contactEmail" name="entry.1217033051" required>
+                            <span class="error-message">Please enter a valid email</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="required">Primary contact number</label>
+                            <input type="tel" id="contactNumber" name="entry.1487265778" required>
+                            <span class="error-message">This field is required</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Social media presence</label>
+                        <textarea id="socialMedia" name="entry.1781655470" placeholder="List your social media profiles"></textarea>
+                    </div>
+                </div>
+
+                <!-- Page 2: Project Goals -->
+                <div class="form-page" data-page="2">
+                    <h2 class="page-title">Project Goals & Requirements</h2>
+
+                    <div class="form-group">
+                        <label class="required">What is the main purpose of this website?</label>
+                        <div class="checkbox-group" id="purposeGroup">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="purpose" name="entry.752306148" value="Get more leads or inquiries">
+                                <span>Get more leads or inquiries</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="purpose" name="entry.752306148" value="Sell products or services online">
+                                <span>Sell products or services online</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="purpose" name="entry.752306148" value="Build brand presence and trust">
+                                <span>Build brand presence and trust</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="purpose" name="entry.752306148" value="Showcase my work or personal brand">
+                                <span>Showcase my work or personal brand</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="purpose" name="entry.752306148" value="Share information or resources">
+                                <span>Share information or resources</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="purpose" name="entry.752306148" value="Allow users to book or schedule">
+                                <span>Allow users to book or schedule</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="purpose" name="entry.752306148" value="Support customers or answer FAQs">
+                                <span>Support customers or answer FAQs</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="purpose" name="entry.752306148" value="Promote events, launches, or offers">
+                                <span>Promote events, launches, or offers</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="purpose" name="entry.752306148" value="Grow an audience or community">
+                                <span>Grow an audience or community</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="purpose" name="entry.752306148" value="Other">
+                                <span>Other</span>
+                            </div>
+                        </div>
+                        <span class="error-message">Please select at least one option</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required">What problem should this website solve for your business?</label>
+                        <textarea id="problemSolve" name="entry.1521820782" required></textarea>
+                        <span class="error-message">This field is required</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required">Which pages do you need?</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="pages" name="entry.750980947" value="Home">
+                                <span>Home</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="pages" name="entry.750980947" value="About Us">
+                                <span>About Us / Our Story</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="pages" name="entry.750980947" value="Services">
+                                <span>Services</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="pages" name="entry.750980947" value="Products">
+                                <span>Products</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="pages" name="entry.750980947" value="Contact">
+                                <span>Contact</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="pages" name="entry.750980947" value="Blog">
+                                <span>Blog / Articles</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="pages" name="entry.750980947" value="Portfolio">
+                                <span>Portfolio</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="pages" name="entry.750980947" value="Shop">
+                                <span>Shop / E-commerce</span>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="pages" name="entry.750980947" value="Not sure">
+                                <span>Not sure – need guidance</span>
+                            </div>
+                        </div>
+                        <span class="error-message">Please select at least one page</span>
+                    </div>
+                </div>
+
+                <!-- Page 3: Design & Branding -->
+                <div class="form-page" data-page="3">
+                    <h2 class="page-title">Design & Branding</h2>
+
+                    <div class="form-group">
+                        <label class="required">Overall design preference</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="designPreference1" name="entry.1533227515" value="Minimal & clean" required>
+                                <span>Minimal & clean</span>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="designPreference2" name="entry.1533227515" value="Bold & modern">
+                                <span>Bold & modern</span>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="designPreference3" name="entry.1533227515" value="Corporate & professional">
+                                <span>Corporate & professional</span>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="designPreference4" name="entry.1533227515" value="Creative & artistic">
+                                <span>Creative & artistic</span>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="designPreference5" name="entry.1533227515" value="Luxury / premium">
+                                <span>Luxury / premium</span>
+                            </div>
+                        </div>
+                        <span class="error-message">Please select a design preference</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sample websites you like (links)</label>
+                        <textarea id="sampleWebsites" name="entry.630100256" placeholder="Share links and what you like about them"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Brand colors (if any)</label>
+                        <input type="text" id="brandColors" name="entry.1483230997" placeholder="e.g., #FF5733, Blue, etc.">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required">Fonts</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="fonts1" name="entry.784883750" value="Already have brand fonts" required>
+                                <span>Already have brand fonts</span>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="fonts2" name="entry.784883750" value="Open to designer choice">
+                                <span>Open to designer choice</span>
+                            </div>
+                        </div>
+                        <span class="error-message">Please select an option</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Brand fonts (if any)</label>
+                        <input type="text" id="brandFonts" name="entry.892535056" placeholder="e.g., Montserrat, Roboto">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Do you have a logo?</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="hasLogo1" name="entry.109290489" value="Yes">
+                                <label for="hasLogo1">Yes</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="hasLogo2" name="entry.109290489" value="No (need help)">
+                                <label for="hasLogo2">No (need help)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required">Image Usage?</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="imageUsage1" name="entry.175920411" value="Real photos" required>
+                                <label for="imageUsage1">Real photos</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="imageUsage2" name="entry.175920411" value="Stock images">
+                                <label for="imageUsage2">Stock images</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="imageUsage3" name="entry.175920411" value="AI-generated visuals">
+                                <label for="imageUsage3">AI-generated visuals</label>
+                            </div>
+                        </div>
+                        <span class="error-message">Please select an option</span>
+                    </div>
+                </div>
+
+                <!-- Page 4: Features & Functionality -->
+                <div class="form-page" data-page="4">
+                    <h2 class="page-title">Features & Functionality</h2>
+
+                    <div class="form-group">
+                        <label class="required">Additional Features & Functionality</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="features1" name="entry.1533401974" value="Contact & lead forms">
+                                <label for="features1">Contact & lead forms</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="features2" name="entry.1533401974" value="Booking / scheduling">
+                                <label for="features2">Booking / scheduling</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="features3" name="entry.1533401974" value="Payments & checkout">
+                                <label for="features3">Payments & checkout</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="features4" name="entry.1533401974" value="User login / dashboard">
+                                <label for="features4">User login / dashboard</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="features5" name="entry.1533401974" value="CRM & email integrations">
+                                <label for="features5">CRM & email integrations</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="features6" name="entry.1533401974" value="Analytics & tracking">
+                                <label for="features6">Analytics & tracking</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="features7" name="entry.1533401974" value="SEO & marketing tools">
+                                <label for="features7">SEO & marketing tools</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="features8" name="entry.1533401974" value="E-commerce features">
+                                <label for="features8">E-commerce features</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="features9" name="entry.1533401974" value="Not sure">
+                                <label for="features9">Not sure – need guidance</label>
+                            </div>
+                        </div>
+                        <span class="error-message">Please select at least one feature</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mobile, Performance & Accessibility</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="mobilePreference1" name="entry.1960342567" value="Mobile-first">
+                                <label for="mobilePreference1">Mobile-first</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="mobilePreference2" name="entry.1960342567" value="Desktop-first">
+                                <label for="mobilePreference2">Desktop-first</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="mobilePreference3" name="entry.1960342567" value="Equal importance">
+                                <label for="mobilePreference3">Equal importance</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required">Do you need SEO optimization?</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="seoOptimization1" name="entry.465350895" value="Basic" required>
+                                <label for="seoOptimization1">Basic</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="seoOptimization2" name="entry.465350895" value="Advanced">
+                                <label for="seoOptimization2">Advanced</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="seoOptimization3" name="entry.465350895" value="No">
+                                <label for="seoOptimization3">No</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="seoOptimization4" name="entry.465350895" value="Maybe">
+                                <label for="seoOptimization4">Maybe</label>
+                            </div>
+                        </div>
+                        <span class="error-message">Please select an option</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required">Do you need copy-writing help?</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="copywriting1" name="entry.1432412430" value="Yes" required>
+                                <label for="copywriting1">Yes</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="copywriting2" name="entry.1432412430" value="No">
+                                <label for="copywriting2">No</label>
+                            </div>
+                        </div>
+                        <span class="error-message">Please select an option</span>
+                    </div>
+                </div>
+
+                <!-- Page 5: Technical & Launch -->
+                <div class="form-page" data-page="5">
+                    <h2 class="page-title">Technical Requirements & Launch</h2>
+
+                    <div class="form-group">
+                        <label class="required">Domain already purchased?</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="domainPurchasedYes" name="entry.1720446981" value="Yes" required>
+                                <label for="domainPurchasedYes">Yes</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="domainPurchasedNo" name="entry.1720446981" value="No">
+                                <label for="domainPurchasedNo">No</label>
+                            </div>
+                        </div>
+                        <span class="error-message">Please select an option</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required">Hosting status?</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="hostingStatusExisting" name="entry.1791510393" value="Existing" required>
+                                <label for="hostingStatusExisting">Existing</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="hostingStatusNeedRecommendation" name="entry.1791510393" value="Need recommendation">
+                                <label for="hostingStatusNeedRecommendation">Need recommendation</label>
+                            </div>
+                        </div>
+                        <span class="error-message">Please select an option</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required">Post-launch support needed?</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="postLaunchSupportYes" name="entry.484037562" value="Yes (monthly)" required>
+                                <label for="postLaunchSupportYes">Yes (monthly)</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="postLaunchSupportNo" name="entry.484037562" value="No">
+                                <label for="postLaunchSupportNo">No</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="postLaunchSupportMaybe" name="entry.484037562" value="Maybe">
+                                <label for="postLaunchSupportMaybe">Maybe</label>
+                            </div>
+                        </div>
+                        <span class="error-message">Please select an option</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Desired launch timeline</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="timelineASAP" name="entry.1728296364" value="ASAP">
+                                <label for="timelineASAP">ASAP</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="timeline1to2Weeks" name="entry.1728296364" value="1–2 weeks">
+                                <label for="timeline1to2Weeks">1–2 weeks</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="timeline2to4Weeks" name="entry.1728296364" value="2–4 weeks">
+                                <label for="timeline2to4Weeks">2–4 weeks</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="timelineFlexible" name="entry.1728296364" value="Flexible">
+                                <label for="timelineFlexible">Flexible</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required">Preferred communication channel</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="communicationChannelEmail" name="entry.970021782" value="Email" required>
+                                <label for="communicationChannelEmail">Email</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="communicationChannelPhone" name="entry.970021782" value="Phone">
+                                <label for="communicationChannelPhone">Phone</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="communicationChannelWhatsApp" name="entry.970021782" value="WhatsApp">
+                                <label for="communicationChannelWhatsApp">WhatsApp</label>
+                            </div>
+                        </div>
+                        <span class="error-message">Please select an option</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Budget range</label>
+                        <input type="text" id="budgetRange" name="entry.1044940067" placeholder="e.g., ₹2,000 - ₹20,000">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Anything else we should know?</label>
+                        <textarea id="additionalInfo" name="entry.70915209" placeholder="Any other requirements, concerns, or questions?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Any fears or past bad experiences with websites?</label>
+                        <textarea id="pastBadExperiences" name="entry.319148512" placeholder="Past Bad experiences"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>What would make this project a huge success for you?</label>
+                        <textarea id="successCriteria" name="entry.1462140101" placeholder="Tell us your vision of success"></textarea>
+                    </div>
+                </div>
+
+                <!-- Success Screen -->
+                <div class="success-screen" id="successScreen">
+                    <div class="success-icon">✓</div>
+                    <h2>Thank You!</h2>
+                    <p>Your requirements have been submitted successfully. We'll review your information and get back to you shortly.</p>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="form-navigation">
+                <button type="button" class="btn btn-secondary" id="prevBtn" disabled>
+                    ← Previous
+                </button>
+                <div style="color: var(--text-light); font-size: 14px;">
+                    <span id="pageIndicator">Page 1 of 5</span>
+                </div>
+                <button type="button" class="btn btn-primary" id="nextBtn">
+                    Next →
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- GSAP Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <script>
+        // Form Management
+        class IntakeForm {
+            constructor() {
+                this.currentPage = 1;
+                this.totalPages = 5;
+                this.formData = {};
+                
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.updateProgress();
+            }
+
+            setupEventListeners() {
+                // Navigation buttons
+                document.getElementById('nextBtn').addEventListener('click', () => this.nextPage());
+                document.getElementById('prevBtn').addEventListener('click', () => this.prevPage());
+
+                // Checkbox/Radio styling
+                document.querySelectorAll('.checkbox-item input, .radio-item input').forEach(input => {
+                    input.addEventListener('change', (e) => {
+                        const parent = e.target.closest('.checkbox-item, .radio-item');
+                        if (e.target.type === 'checkbox') {
+                            parent.classList.toggle('checked', e.target.checked);
+                        } else {
+                            // Remove checked class from all radio items in the group
+                            document.querySelectorAll(`input[name="${e.target.name}"]`).forEach(radio => {
+                                radio.closest('.radio-item').classList.remove('checked');
+                            });
+                            parent.classList.add('checked');
+                        }
+                    });
+                });
+
+                // Real-time validation
+                document.querySelectorAll('input, textarea, select').forEach(field => {
+                    field.addEventListener('blur', () => this.validateField(field));
+                });
+            }
+
+            validateField(field) {
+                const formGroup = field.closest('.form-group');
+                if (!formGroup) return true;
+
+                formGroup.classList.remove('error');
+
+                if (field.hasAttribute('required') && !field.value.trim()) {
+                    formGroup.classList.add('error');
+                    return false;
+                }
+
+                if (field.type === 'email' && field.value) {
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(field.value)) {
+                        formGroup.classList.add('error');
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            validatePage() {
+                const currentPageEl = document.querySelector(`.form-page[data-page="${this.currentPage}"]`);
+                let isValid = true;
+
+                // Validate text inputs
+                currentPageEl.querySelectorAll('input[required], textarea[required], select[required]').forEach(field => {
+                    if (field.type !== 'checkbox' && field.type !== 'radio') {
+                        if (!this.validateField(field)) {
+                            isValid = false;
+                        }
+                    }
+                });
+
+                // Validate checkbox groups
+                currentPageEl.querySelectorAll('.checkbox-group').forEach(group => {
+                    const label = group.previousElementSibling;
+                    if (label && label.classList.contains('required')) {
+                        const checked = group.querySelectorAll('input[type="checkbox"]:checked');
+                        const formGroup = group.closest('.form-group');
+                        if (checked.length === 0) {
+                            formGroup.classList.add('error');
+                            isValid = false;
+                        } else {
+                            formGroup.classList.remove('error');
+                        }
+                    }
+                });
+
+                // Validate radio groups
+                currentPageEl.querySelectorAll('.radio-group').forEach(group => {
+                    const label = group.previousElementSibling;
+                    if (label && label.classList.contains('required')) {
+                        const radios = group.querySelectorAll('input[type="radio"]');
+                        const name = radios[0]?.name;
+                        const formGroup = group.closest('.form-group');
+                        if (name && !document.querySelector(`input[name="${name}"]:checked`)) {
+                            formGroup.classList.add('error');
+                            isValid = false;
+                        } else {
+                            formGroup.classList.remove('error');
+                        }
+                    }
+                });
+
+                return isValid;
+            }
+
+            nextPage() {
+                if (!this.validatePage()) {
+                    gsap.to('.form-content', {
+                        x: -10,
+                        yoyo: true,
+                        repeat: 3,
+                        duration: 0.1,
+                        ease: 'power1.inOut'
+                    });
+                    return;
+                }
+
+                this.savePageData();
+
+                if (this.currentPage < this.totalPages) {
+                    this.currentPage++;
+                    this.showPage();
+                } else {
+                    this.submitForm();
+                }
+            }
+
+            prevPage() {
+                if (this.currentPage > 1) {
+                    this.currentPage--;
+                    this.showPage();
+                }
+            }
+
+            showPage() {
+                // Hide all pages
+                gsap.to('.form-page.active', {
+                    opacity: 0,
+                    x: -30,
+                    duration: 0.3,
+                    onComplete: () => {
+                        document.querySelectorAll('.form-page').forEach(page => {
+                            page.classList.remove('active');
+                        });
+
+                        // Show current page
+                        const currentPageEl = document.querySelector(`.form-page[data-page="${this.currentPage}"]`);
+                        currentPageEl.classList.add('active');
+
+                        gsap.fromTo(currentPageEl,
+                            { opacity: 0, x: 30 },
+                            { opacity: 1, x: 0, duration: 0.4, ease: 'power2.out' }
+                        );
+                    }
+                });
+
+                this.updateProgress();
+                this.updateButtons();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            updateProgress() {
+                const progress = ((this.currentPage - 1) / (this.totalPages - 1)) * 100;
+                
+                gsap.to('#progressLine', {
+                    width: `${progress}%`,
+                    duration: 0.5,
+                    ease: 'power2.out'
+                });
+
+                // Update step indicators
+                document.querySelectorAll('.step').forEach((step, index) => {
+                    const stepNum = index + 1;
+                    step.classList.remove('active', 'completed');
+                    
+                    if (stepNum < this.currentPage) {
+                        step.classList.add('completed');
+                        gsap.to(step.querySelector('.step-circle'), {
+                            scale: 1.1,
+                            duration: 0.3,
+                            yoyo: true,
+                            repeat: 1
+                        });
+                    } else if (stepNum === this.currentPage) {
+                        step.classList.add('active');
+                        gsap.to(step.querySelector('.step-circle'), {
+                            scale: 1.15,
+                            duration: 0.4,
+                            ease: 'back.out(1.7)'
+                        });
+                    }
+                });
+
+                // Update page indicator
+                document.getElementById('pageIndicator').textContent = `Page ${this.currentPage} of ${this.totalPages}`;
+            }
+
+            updateButtons() {
+                const prevBtn = document.getElementById('prevBtn');
+                const nextBtn = document.getElementById('nextBtn');
+
+                prevBtn.disabled = this.currentPage === 1;
+                
+                if (this.currentPage === this.totalPages) {
+                    nextBtn.textContent = 'Submit';
+                } else {
+                    nextBtn.textContent = 'Next →';
+                }
+            }
+
+            savePageData() {
+                const form = document.getElementById('intakeForm');
+                const formData = new FormData(form);
+                
+                for (let [key, value] of formData.entries()) {
+                    if (!this.formData[key]) {
+                        this.formData[key] = [];
+                    }
+                    this.formData[key].push(value);
+                }
+            }
+
+            submitForm() {
+                this.savePageData();
+
+                const form = document.getElementById('intakeForm');
+                const formData = new FormData(form);
+
+                const nextBtn = document.getElementById('nextBtn');
+                nextBtn.disabled = true;
+                nextBtn.textContent = 'Submitting...';
+
+                fetch(
+                    'https://docs.google.com/forms/d/e/1FAIpQLSd-FgX5hW_0R97MCM4DwO2XU9bMqOt8q7KVzCbySfFgwRcI9A/formResponse',
+                    {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        body: formData
+                    }
+                );
+
+                setTimeout(() => {
+                    this.showSuccessScreen();
+                    this.sendWhatsAppNotification(formData);
+                }, 700);
+            }
+
+            showSuccessScreen() {
+                gsap.to('.form-page.active', {
+                    opacity: 0,
+                    y: -30,
+                    duration: 0.4,
+                    onComplete: () => {
+                        document.querySelector('.form-page.active')?.classList.remove('active');
+                        document.querySelector('.success-screen').classList.add('active');
+                    }
+                });
+            }
+        }
+
+        // Initialize form
+        document.addEventListener('DOMContentLoaded', () => {
+            new IntakeForm();
+
+            // Initial animation
+            gsap.from('.form-header', {
+                opacity: 0,
+                y: -30,
+                duration: 0.6,
+                ease: 'power2.out'
+            });
+
+            gsap.from('.progress-container', {
+                opacity: 0,
+                y: -20,
+                duration: 0.6,
+                delay: 0.2,
+                ease: 'power2.out'
+            });
+
+            gsap.from('.form-content', {
+                opacity: 0,
+                y: 20,
+                duration: 0.6,
+                delay: 0.4,
+                ease: 'power2.out'
+            });
+
+            gsap.from('.form-navigation', {
+                opacity: 0,
+                y: 20,
+                duration: 0.6,
+                delay: 0.6,
+                ease: 'power2.out'
+            });
+        });
+    </script>
+</body>
+</html>
